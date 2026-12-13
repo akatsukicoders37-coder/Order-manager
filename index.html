@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora Restaurant Manager — Demo</title>
+<style>
+:root{--bg:#0d111b;--panel:#151c2a;--panel2:#1b2434;--line:#293448;--muted:#93a0b5;--text:#f3f6fb;--accent:#ff6b45;--green:#35c98a;--yellow:#f4bd4f;--blue:#68a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}.sidebar{width:240px;background:#111825;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 28px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#ff8b55,#ed4b36);display:grid;place-items:center;font-weight:900;color:#fff;font-size:18px;box-shadow:0 7px 20px #f05b3b35}.brand strong{display:block;font-size:15px;letter-spacing:.2px}.brand small{color:var(--muted);font-size:11px}
+.nav-label{color:#68768d;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:10px 12px}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:10px;color:#aeb9ca;background:transparent;font-weight:600}.nav button span{font-size:17px;width:20px;text-align:center}.nav button.active,.nav button:hover{background:#242e40;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--accent)}
+.sidebar-bottom{margin-top:auto;border:1px solid var(--line);background:#171f2e;border-radius:12px;padding:13px}.sidebar-bottom b{font-size:12px}.sidebar-bottom p{font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0 0}
+.main{flex:1;min-width:0;padding:28px 32px 40px;max-width:1600px;margin:0 auto;width:100%}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.eyebrow{color:var(--muted);font-size:12px;margin-bottom:5px}.page-title{font-size:25px;font-weight:800;letter-spacing:-.7px}.top-actions{display:flex;align-items:center;gap:10px}.demo-pill{background:#39291f;color:#ffad85;border:1px solid #69402e;padding:7px 10px;border-radius:8px;font-size:10px;font-weight:900;letter-spacing:1px}.avatar{height:36px;width:36px;border-radius:50%;background:#34445e;display:grid;place-items:center;font-weight:800}
+.primary{background:var(--accent);color:white;padding:11px 15px;border-radius:9px;font-weight:750;box-shadow:0 5px 15px #ff6b4524}.primary:hover{background:#ff805d}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 13px;border-radius:9px;font-weight:650}.secondary:hover{border-color:#52627c}
+.view{display:none}.view.active{display:block}.welcome{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px;gap:12px}.welcome h2{font-size:19px;margin:0 0 5px}.welcome p{color:var(--muted);margin:0;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}.stat{padding:17px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.stat-icon{height:32px;width:32px;border-radius:9px;background:#293348;display:grid;place-items:center;font-size:16px}.stat-value{font-size:25px;font-weight:800;margin:13px 0 5px;letter-spacing:-.7px}.stat-foot{font-size:11px;color:var(--muted)}.up{color:var(--green)}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:15px}.panel{padding:18px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.panel-head h3{font-size:14px;margin:0}.panel-head small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;text-align:left}th{font-size:10px;color:#8290a6;text-transform:uppercase;letter-spacing:.8px;font-weight:800;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:13px 8px;border-bottom:1px solid #263144;font-size:12px;color:#dce3ee}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.status{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}.status.Pending{background:#44371e;color:#ffd16c}.status.Preparing{background:#1d3551;color:#86bcff}.status.Ready{background:#183c35;color:#65ddb1}.status.Completed{background:#293348;color:#b6c2d5}
+.order-id{font-weight:800;color:#fff}.food-list{display:grid;gap:12px}.food-row{display:flex;align-items:center;gap:11px}.food-emoji{width:40px;height:40px;border-radius:11px;background:#2a3447;display:grid;place-items:center;font-size:20px}.food-info{flex:1;min-width:0}.food-info b{display:block;font-size:12px}.food-info small{color:var(--muted);font-size:10px}.food-count{font-size:11px;color:#c4cede;font-weight:700}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 16px;flex-wrap:wrap}.toolbar-left{display:flex;gap:8px;flex-wrap:wrap}.search{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--text);min-width:220px;outline:none}.search:focus,input:focus,select:focus{border-color:var(--accent)!important}.filter{background:var(--panel);color:#b9c4d4;border:1px solid var(--line);padding:9px 12px;border-radius:9px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.menu-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px}.menu-emoji{height:75px;border-radius:10px;background:linear-gradient(135deg,#293348,#202a3a);display:grid;place-items:center;font-size:35px;margin-bottom:12px}.menu-card h4{margin:0 0 5px;font-size:13px}.menu-card p{color:var(--muted);font-size:11px;margin:0 0 12px}.menu-bottom{display:flex;justify-content:space-between;align-items:center}.price{font-weight:850;font-size:14px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:#050811bd;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal-backdrop.show{display:flex}.modal{background:#171f2e;border:1px solid #35435a;border-radius:16px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 25px 80px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h3{margin:0;font-size:17px}.close{background:transparent;color:#aeb9ca;font-size:23px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:6px;margin-bottom:12px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#aab6c8;font-weight:700}.field input,.field select{width:100%;background:#0f1623;border:1px solid #344158;border-radius:8px;padding:11px;color:white;outline:none}.items-box{background:#101724;border:1px solid var(--line);border-radius:10px;padding:12px;margin:5px 0 14px}.item-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:12px}.qty{display:flex;align-items:center;gap:8px}.qty button{background:#2c394e;color:white;border-radius:6px;width:24px;height:24px}.total-line{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:8px;font-weight:800}.modal-actions{display:flex;justify-content:end;gap:8px;margin-top:16px}.toast{position:fixed;bottom:20px;right:20px;background:#1d3c34;border:1px solid #286a55;color:#a5f0d0;padding:12px 16px;border-radius:10px;display:none;z-index:20;font-weight:700;font-size:12px}
+.mobile-menu{display:none}
+@media(max-width:900px){.sidebar{width:205px}.main{padding:24px 20px}.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}.menu-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.app{display:block}.sidebar{width:100%;height:auto;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px 12px}.sidebar .nav-label,.sidebar-bottom{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{padding:9px 11px;white-space:nowrap;font-size:11px}.nav button span{font-size:14px}.main{padding:20px 14px 30px}.topbar{margin-bottom:22px}.page-title{font-size:21px}.demo-pill{font-size:9px}.top-actions .primary{padding:9px 10px;font-size:11px}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:21px}.stat-top{font-size:10px}.stat-foot{font-size:10px}.panel{padding:13px;overflow-x:auto}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.menu-card{padding:10px}.menu-emoji{height:60px}.welcome{align-items:start}.search{min-width:0;width:100%}.toolbar{align-items:stretch}.toolbar-left{width:100%}.toolbar-left .filter{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}table{min-width:520px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">N</div><div><strong>NEXORA</strong><small>RESTAURANT MANAGER</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-view="dashboard"><span>▦</span> Dashboard</button>
+    <button data-view="orders"><span>▤</span> Orders</button>
+    <button data-view="menu"><span>☷</span> Menu</button>
+    <button data-view="history"><span>◷</span> Order History</button>
+  </nav>
+  <div class="sidebar-bottom"><b>✨ Showcase version</b><p>This is a sample interface. Orders and figures are demo data for presentation only.</p></div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div><div class="eyebrow">Sunday, December 13, 2026</div><div class="page-title" id="pageTitle">Dashboard</div></div>
+    <div class="top-actions"><span class="demo-pill">DEMO MODE</span><button class="primary" onclick="openOrder()">＋ New Order</button><div class="avatar">N</div></div>
+  </header>
+
+  <section class="view active" id="dashboard">
+    <div class="welcome"><div><h2>Good afternoon 👋</h2><p>Here's what's happening at your restaurant today.</p></div><span class="muted" style="font-size:11px">Sample overview</span></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-top">Total Orders <span class="stat-icon">🧾</span></div><div class="stat-value" id="statOrders">24</div><div class="stat-foot"><span class="up">↑ 12%</span> vs. yesterday</div></div>
+      <div class="stat"><div class="stat-top">Today's Sales <span class="stat-icon">₹</span></div><div class="stat-value" id="statSales">₹8,450</div><div class="stat-foot"><span class="up">↑ 8.5%</span> vs. yesterday</div></div>
+      <div class="stat"><div class="stat-top">Pending Orders <span class="stat-icon">⏳</span></div><div class="stat-value" id="statPending">5</div><div class="stat-foot">Need attention</div></div>
+      <div class="stat"><div class="stat-top">Completed <span class="stat-icon">✓</span></div><div class="stat-value" id="statCompleted">16</div><div class="stat-foot">Orders served today</div></div>
+    </div>
+    <div class="content-grid">
+      <div class="panel"><div class="panel-head"><h3>Recent Orders</h3><button class="secondary" onclick="showView('orders')">View all</button></div><div id="recentTable"></div></div>
+      <div class="panel"><div class="panel-head"><h3>Popular Items</h3><small>Sample data</small></div><div class="food-list">
+        <div class="food-row"><div class="food-emoji">🍔</div><div class="food-info"><b>Classic Burger</b><small>Fast food</small></div><span class="food-count">42 sold</span></div>
+        <div class="food-row"><div class="food-emoji">🍕</div><div class="food-info"><b>Margherita Pizza</b><small>Pizza</small></div><span class="food-count">36 sold</span></div>
+        <div class="food-row"><div class="food-emoji">🍝</div><div class="food-info"><b>White Sauce Pasta</b><small>Italian</small></div><span class="food-count">29 sold</span></div>
+        <div class="food-row"><div class="food-emoji">🥤</div><div class="food-info"><b>Cold Coffee</b><small>Beverages</small></div><span class="food-count">25 sold</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="view" id="orders">
+    <div class="welcome"><div><h2>Manage Orders</h2><p>Create orders and update their progress.</p></div></div>
+    <div class="toolbar"><div class="toolbar-left"><input class="search" id="orderSearch" placeholder="Search order or customer..." oninput="renderOrders()"><select class="filter" id="orderFilter" onchange="renderOrders()"><option value="All">All statuses</option><option>Pending</option><option>Preparing</option><option>Ready</option><option>Completed</option></select></div><button class="primary" onclick="openOrder()">＋ Add Order</button></div>
+    <div class="panel" id="ordersTable"></div>
+  </section>
+
+  <section class="view" id="menu">
+    <div class="welcome"><div><h2>Food Menu</h2><p>Example menu items available for new orders.</p></div></div>
+    <div class="toolbar"><div class="toolbar-left"><input class="search" id="menuSearch" placeholder="Search menu..." oninput="renderMenu()"><select class="filter" id="menuFilter" onchange="renderMenu()"><option value="All">All categories</option><option>Fast Food</option><option>Pizza</option><option>Indian</option><option>Beverages</option></select></div></div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+  <section class="view" id="history">
+    <div class="welcome"><div><h2>Order History</h2><p>Review completed orders in this demo.</p></div></div>
+    <div class="toolbar"><input class="search" id="historySearch" placeholder="Search completed orders..." oninput="renderHistory()"></div>
+    <div class="panel" id="historyTable"></div>
+  </section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="orderModal" onclick="if(event.target===this)closeOrder()">
+ <div class="modal">
+  <div class="modal-head"><h3>Create New Order</h3><button class="close" onclick="closeOrder()">×</button></div>
+  <div class="form-grid">
+   <div class="field"><label>Customer name</label><input id="customerName" placeholder="e.g. Rahul Sharma"></div>
+   <div class="field"><label>Order type</label><select id="orderType"><option>Dine-in</option><option>Takeaway</option><option>Delivery</option></select></div>
+   <div class="field full"><label>Choose menu item</label><select id="itemSelect" onchange="addSelectedItem()"><option value="">Select an item to add</option></select></div>
+  </div>
+  <div class="items-box"><div style="font-size:11px;color:var(--muted);font-weight:800;margin-bottom:5px">ORDER ITEMS</div><div id="cartItems"><div class="empty" style="padding:12px">No items added yet.</div></div><div class="total-line"><span>Order Total</span><span id="cartTotal">₹0</span></div></div>
+  <div class="form-grid">
+   <div class="field"><label>Payment method</label><select id="paymentMethod"><option>Cash</option><option>UPI</option></select></div>
+   <div class="field"><label>Initial status</label><select id="initialStatus"><option>Pending</option><option>Preparing</option></select></div>
+  </div>
+  <div class="modal-actions"><button class="secondary" onclick="closeOrder()">Cancel</button><button class="primary" onclick="createOrder()">Create Demo Order</button></div>
+ </div>
+</div>
+<div class="toast" id="toast">Order created successfully</div>
+<script>
+const menuItems=[
+ {id:1,name:"Classic Burger",category:"Fast Food",price:180,emoji:"🍔",desc:"Grilled patty, cheese and fresh veggies"},
+ {id:2,name:"French Fries",category:"Fast Food",price:99,emoji:"🍟",desc:"Crispy golden potato fries"},
+ {id:3,name:"Margherita Pizza",category:"Pizza",price:249,emoji:"🍕",desc:"Classic cheese and tomato pizza"},
+ {id:4,name:"Farmhouse Pizza",category:"Pizza",price:329,emoji:"🍕",desc:"Loaded with fresh vegetables"},
+ {id:5,name:"Paneer Butter Masala",category:"Indian",price:220,emoji:"🍛",desc:"Creamy tomato gravy with paneer"},
+ {id:6,name:"Veg Biryani",category:"Indian",price:190,emoji:"🍚",desc:"Fragrant rice with vegetables"},
+ {id:7,name:"Cold Coffee",category:"Beverages",price:120,emoji:"🥤",desc:"Chilled coffee with milk"},
+ {id:8,name:"Fresh Lime Soda",category:"Beverages",price:70,emoji:"🍋",desc:"Refreshing sweet or salted soda"},
+ {id:9,name:"White Sauce Pasta",category:"Fast Food",price:210,emoji:"🍝",desc:"Creamy pasta with herbs"}
+];
+let orders=[
+ {id:1048,customer:"Aarav Das",type:"Dine-in",items:[{id:1,qty:2},{id:7,qty:1}],total:480,payment:"UPI",status:"Preparing",time:"02:18 PM"},
+ {id:1047,customer:"Priya Singh",type:"Takeaway",items:[{id:3,qty:1}],total:249,payment:"Cash",status:"Pending",time:"02:12 PM"},
+ {id:1046,customer:"Rohan Patel",type:"Delivery",items:[{id:5,qty:1},{id:6,qty:1}],total:410,payment:"UPI",status:"Ready",time:"01:58 PM"},
+ {id:1045,customer:"Ananya Roy",type:"Dine-in",items:[{id:2,qty:2},{id:8,qty:2}],total:338,payment:"Cash",status:"Completed",time:"01:42 PM"},
+ {id:1044,customer:"Kabir Mehta",type:"Takeaway",items:[{id:4,qty:1}],total:329,payment:"UPI",status:"Completed",time:"01:25 PM"},
+ {id:1043,customer:"Diya Nair",type:"Dine-in",items:[{id:9,qty:1}],total:210,payment:"Cash",status:"Completed",time:"01:10 PM"}
+];
+let cart={};
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+const itemById=id=>menuItems.find(x=>x.id===Number(id));
+function statusBadge(s){return `<span class="status ${s}">${s}</span>`}
+function tableHTML(list,withActions=false){
+ if(!list.length)return '<div class="empty">No orders found.</div>';
+ return `<table><thead><tr><th>Order ID</th><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th>${withActions?'<th>Update</th>':''}</tr></thead><tbody>${list.map(o=>`<tr><td class="order-id">#${o.id}</td><td>${escapeHTML(o.customer)}<br><span class="muted">${o.time}</span></td><td>${o.type}</td><td style="font-weight:800">${money(o.total)}</td><td>${statusBadge(o.status)}</td>${withActions?`<td>${o.status!=="Completed"?`<select class="filter" style="padding:6px;font-size:10px" onchange="updateStatus(${o.id},this.value)">${["Pending","Preparing","Ready","Completed"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>`:'<span class="muted">—</span>'}</td>`:''}</tr>`).join("")}</tbody></table>`;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderDashboard(){
+ document.getElementById("recentTable").innerHTML=tableHTML(orders.slice(0,4));
+ document.getElementById("statOrders").textContent=24+Math.max(0,orders.length-6);
+ const sampleSales=8450+orders.slice(6).reduce((a,o)=>a+o.total,0);
+ document.getElementById("statSales").textContent=money(sampleSales);
+ document.getElementById("statPending").textContent=orders.filter(o=>o.status==="Pending"||o.status==="Preparing").length;
+ document.getElementById("statCompleted").textContent=16+orders.filter(o=>o.status==="Completed").length-3;
+}
+function renderOrders(){
+ const q=(document.getElementById("orderSearch")?.value||"").toLowerCase(),f=document.getElementById("orderFilter")?.value||"All";
+ const list=orders.filter(o=>(f==="All"||o.status===f)&&(String(o.id).includes(q)||o.customer.toLowerCase().includes(q)));
+ document.getElementById("ordersTable").innerHTML=tableHTML(list,true);
+}
+function renderHistory(){
+ const q=(document.getElementById("historySearch")?.value||"").toLowerCase();
+ document.getElementById("historyTable").innerHTML=tableHTML(orders.filter(o=>o.status==="Completed"&&(String(o.id).includes(q)||o.customer.toLowerCase().includes(q))));
+}
+function renderMenu(){
+ const q=(document.getElementById("menuSearch")?.value||"").toLowerCase(),f=document.getElementById("menuFilter")?.value||"All";
+ const list=menuItems.filter(i=>(f==="All"||i.category===f)&&(i.name.toLowerCase().includes(q)||i.category.toLowerCase().includes(q)));
+ document.getElementById("menuGrid").innerHTML=list.map(i=>`<div class="menu-card"><div class="menu-emoji">${i.emoji}</div><h4>${i.name}</h4><p>${i.desc}</p><div class="menu-bottom"><span class="price">${money(i.price)}</span><span class="muted" style="font-size:10px">${i.category}</span></div></div>`).join("")||'<div class="empty">No menu items found.</div>';
+}
+function showView(id){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+ document.getElementById("pageTitle").textContent=({dashboard:"Dashboard",orders:"Orders",menu:"Menu",history:"Order History"})[id];
+ if(id==="orders")renderOrders();if(id==="menu")renderMenu();if(id==="history")renderHistory();
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+function openOrder(){
+ cart={};document.getElementById("customerName").value="";
+ document.getElementById("itemSelect").innerHTML='<option value="">Select an item to add</option>'+menuItems.map(i=>`<option value="${i.id}">${i.name} — ${money(i.price)}</option>`).join("");
+ renderCart();document.getElementById("orderModal").classList.add("show");
+}
+function closeOrder(){document.getElementById("orderModal").classList.remove("show")}
+function addSelectedItem(){const id=Number(document.getElementById("itemSelect").value);if(!id)return;cart[id]=(cart[id]||0)+1;document.getElementById("itemSelect").value="";renderCart()}
+function changeQty(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];renderCart()}
+function renderCart(){
+ const entries=Object.entries(cart);let total=0;
+ document.getElementById("cartItems").innerHTML=entries.length?entries.map(([id,qty])=>{const i=itemById(id),sub=i.price*qty;total+=sub;return `<div class="item-line"><span>${i.emoji} ${i.name} <span class="muted">${money(i.price)}</span></span><span class="qty"><button onclick="changeQty(${id},-1)">−</button>${qty}<button onclick="changeQty(${id},1)">+</button></span><b>${money(sub)}</b></div>`}).join(""):'<div class="empty" style="padding:12px">No items added yet.</div>';
+ document.getElementById("cartTotal").textContent=money(total);
+}
+function createOrder(){
+ const customer=document.getElementById("customerName").value.trim(),entries=Object.entries(cart);
+ if(!customer){toast("Please enter a customer name");return}
+ if(!entries.length){toast("Please add at least one menu item");return}
+ const total=entries.reduce((sum,[id,qty])=>sum+itemById(id).price*qty,0);
+ const now=new Date(),time=now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+ orders.unshift({id:Math.max(...orders.map(o=>o.id))+1,customer,type:document.getElementById("orderType").value,items:entries.map(([id,qty])=>({id:Number(id),qty})),total,payment:document.getElementById("paymentMethod").value,status:document.getElementById("initialStatus").value,time});
+ closeOrder();renderDashboard();renderOrders();renderHistory();showView("orders");toast("Demo order created successfully");
+}
+function updateStatus(id,status){const o=orders.find(x=>x.id===id);if(o)o.status=status;renderOrders();renderDashboard();renderHistory();toast("Order status updated")}
+let toastTimer;function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",2300)}
+renderDashboard();renderOrders();renderMenu();renderHistory();
+</script>
+</body>
+</html>
